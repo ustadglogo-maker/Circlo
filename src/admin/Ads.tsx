@@ -1,0 +1,11 @@
+import {useEffect,useState} from "react";
+import {Campaign,fetchData,loadCached,mutate} from "../lib/adminApi";
+export default function Ads({account}:{account:string}){
+ const [rows,setRows]=useState<Campaign[]>([]),[error,setError]=useState(""),[busy,setBusy]=useState("");
+ async function refresh(){const data=await fetchData<Campaign[]>(account,"/api/admin/ads");setRows(data);}
+ useEffect(()=>{let live=true;loadCached<Campaign[]>(account,"/api/admin/ads").then(v=>{if(live)setRows(v)}).catch(e=>{if(live)setError(e.message)});refresh().then(v=>{if(live)setError("")}).catch(e=>{if(live)setError(e.message)});return()=>{live=false};},[account]);
+ async function review(id:string,decision:"active"|"rejected"){const before=rows;setRows(old=>old.map(c=>c.id===id?{...c,status:decision}:c));setBusy(id);setError("");try{const result=await mutate<Campaign[]>(account,"/api/admin/ads",{campaign_id:id,decision});setRows(result);}catch(e){setRows(before);setError((e instanceof Error?e.message:"Action failed.")+" Changes were rolled back; retry.");}finally{setBusy("");}}
+ return <section><div className="page-heading"><h1>Advertising</h1><p>Review advertiser campaigns and control their status. Billing and delivery limits are enforced by the server.</p></div>
+ <div className="card"><h2>Campaign review queue</h2>{rows.length===0&&!error&&<p className="muted">No campaigns waiting or running.</p>}{rows.map(c=><div className="setting-row" key={c.id}><div className="setting-copy"><div className="campaign-title">{c.name}</div><div className="campaign-meta">Status: {c.status} · Budget: {c.currency} {(c.total_budget_minor/100).toFixed(2)}</div></div><span className="status">{c.status}</span>{c.status==="in_review"&&<div className="actions"><button className="primary-btn" disabled={!!busy} onClick={()=>review(c.id,"active")}>Approve</button><button className="danger-btn" disabled={!!busy} onClick={()=>review(c.id,"rejected")}>Reject</button></div>}</div>)}</div>
+ <div className="card"><h2>Delivery defaults</h2><p className="muted">Feed placement: 1 ad per 6 posts. Daily frequency cap: 3. Billable impression: at least 50% visible for 1 second. Click cap: one per viewer per campaign per hour.</p></div>{error&&<div className="notice error">{error}</div>}</section>;
+}
