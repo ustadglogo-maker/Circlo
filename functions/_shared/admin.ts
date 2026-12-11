@@ -1,5 +1,5 @@
 import {createRemoteJWKSet,jwtVerify} from "jose";
-export interface Env {DB:D1Database;ACCESS_TEAM_DOMAIN:string;ACCESS_AUD:string}
+export interface Env {DB:D1Database;MEDIA:R2Bucket;ACCESS_TEAM_DOMAIN:string;ACCESS_AUD:string}
 export async function requireAdmin(request:Request,env:Env){
  const token=request.headers.get("Cf-Access-Jwt-Assertion");
  if(!token||!env.ACCESS_TEAM_DOMAIN||!env.ACCESS_AUD||env.ACCESS_TEAM_DOMAIN.startsWith("YOUR_"))throw new Response("Admin access required.",{status:401});
