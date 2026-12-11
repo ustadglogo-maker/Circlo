@@ -1,0 +1,12 @@
+name = "circlo"
+compatibility_date = "2026-12-11"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "circlo-db"
+database_id = "8c462f88-9a16-4146-b0ad-8d1674a2ca65"
+
+[vars]
+ACCESS_TEAM_DOMAIN = "YOUR_CLOUDFLARE_ACCESS_TEAM_DOMAIN"
+ACCESS_AUD = "YOUR_CLOUDFLARE_ACCESS_APPLICATION_AUD"
