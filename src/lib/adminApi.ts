@@ -21,7 +21,7 @@ export async function fetchData<T>(account:string,path:string):Promise<T>{
 }
 export async function mutate<T>(account:string,path:string,body:unknown):Promise<T>{
   const response=await fetch(path,{method:"PATCH",credentials:"include",headers:{"Content-Type":"application/json","X-Circlo-Account":account},body:JSON.stringify(body)});
-  if(!response.ok){const payload=await response.json().catch(()=>({}));throw new Error(payload.error||"Save failed. Please retry.");}
+  if(!response.ok){const payload:unknown=await response.json().catch(()=>null);const message=payload&&typeof payload==="object"&&"error" in payload&&typeof payload.error==="string"?payload.error:"Save failed. Please retry.";throw new Error(message);}
   const data=await response.json() as T;
   const key=cacheKey(account,path);cache.set(key,data);try{localStorage.setItem(key,JSON.stringify(data));}catch{}
   return data;
