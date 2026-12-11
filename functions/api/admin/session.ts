@@ -1,0 +1,2 @@
+import {requireAdmin,json,Env} from "../../_shared/admin";
+export const onRequestGet:PagesFunction<Env>=async({request,env})=>{try{const admin=await requireAdmin(request,env);return json({accountId:admin.id});}catch(e){return e instanceof Response?e:json({error:"Could not verify admin session."},500);}};
